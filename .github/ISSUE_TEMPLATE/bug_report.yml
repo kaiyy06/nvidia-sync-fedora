@@ -28,7 +28,7 @@ body:
       description: "Run `cat ~/.local/share/nvidia-sync/VERSION` (leave blank if the install failed before this file was written)."
       placeholder: "0.162.0-9"
     validations:
-      required: true
+      required: false
 
   - type: dropdown
     id: install-method
