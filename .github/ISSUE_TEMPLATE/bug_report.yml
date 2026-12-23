@@ -1,0 +1,74 @@
+name: Bug report
+description: Report a problem with install.sh, uninstall.sh, or the Fedora setup
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is an unofficial, community project and is not affiliated with NVIDIA.
+
+        Problems with NVIDIA Sync itself (features, DGX Spark connection, accounts) should be reported to NVIDIA, not here. See the contact links when you start a new issue.
+
+        Never paste tokens, hostnames, IP addresses, or keys. Redact them before submitting.
+
+  - type: input
+    id: fedora
+    attributes:
+      label: Fedora version and desktop
+      description: For example, "Fedora 44 KDE Plasma, Wayland"
+      placeholder: "Fedora 44 KDE Plasma, Wayland"
+    validations:
+      required: true
+
+  - type: input
+    id: nvidia-sync-version
+    attributes:
+      label: NVIDIA Sync version
+      description: "Run `cat ~/.local/share/nvidia-sync/VERSION` (leave blank if the install failed before this file was written)."
+      placeholder: "0.162.0-9"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: How did you install?
+      options:
+        - Default download (./install.sh)
+        - Local package (./install.sh --deb PATH)
+        - Specific version (./install.sh --version VER)
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe what you did, what you expected, and what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: install-output
+    attributes:
+      label: Output of install.sh
+      description: Paste the full output of install.sh, including any error or warning lines.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: launch-output
+    attributes:
+      label: Output of running nvidia-sync from a terminal
+      description: Only needed if the app fails to start. Run `nvidia-sync` in a terminal and paste the output.
+      render: shell
+
+  - type: checkboxes
+    id: readme
+    attributes:
+      label: Checklist
+      options:
+        - label: I read the troubleshooting section of the README before opening this issue.
+          required: true

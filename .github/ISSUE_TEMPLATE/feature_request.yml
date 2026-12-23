@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest an improvement to the install or uninstall scripts, or support for another distribution
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project only covers installing NVIDIA Sync on Fedora. Requests about NVIDIA Sync features belong with NVIDIA.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the change you would like to see.
+    validations:
+      required: true
+
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      description: If you are asking for support of another distribution, name it and its version.
+      placeholder: "Fedora 44 KDE Plasma (or another distribution)"

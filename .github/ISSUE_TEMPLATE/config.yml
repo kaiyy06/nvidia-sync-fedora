@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: NVIDIA Sync documentation
+    url: https://docs.nvidia.com/sync/latest/
+    about: Questions about NVIDIA Sync itself
+  - name: NVIDIA DGX Spark developer forum
+    url: https://forums.developer.nvidia.com/c/accelerated-computing/dgx-spark-gb10/719
+    about: Questions about DGX Spark
