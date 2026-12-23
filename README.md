@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="nvidia-sync-fedora logo: two sync arrows around a terminal prompt" width="128" height="128">
+</p>
+
 # nvidia-sync-fedora
 
 [![ShellCheck](https://github.com/kaiyy06/nvidia-sync-fedora/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/kaiyy06/nvidia-sync-fedora/actions/workflows/shellcheck.yml)
