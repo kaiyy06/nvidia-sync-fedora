@@ -12,6 +12,7 @@ VERSION_FILE="$BASE_DIR/VERSION"
 ICON_FILE="$DATA_HOME/icons/hicolor/512x512/apps/nvidia-sync.png"
 DESKTOP_FILE="$DATA_HOME/applications/nvidia-sync.desktop"
 BIN_LINK="$HOME/.local/bin/nvidia-sync"
+TERM_SHIM="$HOME/.local/bin/xdg-terminal-exec"
 MIMEAPPS="$CONFIG_HOME/mimeapps.list"
 VENDOR_CONFIG="$CONFIG_HOME/NVIDIA/Sync"
 PURGE=0
@@ -25,8 +26,9 @@ usage() {
 Usage: uninstall.sh [--purge]
 
 Removes NVIDIA Sync installed by install.sh: the app directory, the
-~/.local/bin/nvidia-sync link, the menu entry, the icon, and the nvsync: URL
-handler registration. Your NVIDIA Sync settings are kept.
+~/.local/bin/nvidia-sync link, the terminal shim (if install.sh wrote one), the
+menu entry, the icon, and the nvsync: URL handler registration. Your NVIDIA
+Sync settings are kept.
 
 Options:
   --purge    Also delete ~/.config/NVIDIA/Sync (settings and saved state).
@@ -91,6 +93,12 @@ main() {
     remove_path "$BIN_LINK"
   elif [[ -e "$BIN_LINK" || -L "$BIN_LINK" ]]; then
     warn "$BIN_LINK is not a link to this install; leaving it alone"
+  fi
+
+  if [[ -f "$TERM_SHIM" && ! -L "$TERM_SHIM" ]] && grep -qxF -- '# nvidia-sync-fedora: terminal shim' "$TERM_SHIM"; then
+    remove_path "$TERM_SHIM"
+  elif [[ -e "$TERM_SHIM" || -L "$TERM_SHIM" ]]; then
+    warn "$TERM_SHIM is not the nvidia-sync-fedora terminal shim; leaving it alone"
   fi
 
   remove_path "$DESKTOP_FILE"

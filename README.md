@@ -104,6 +104,7 @@ Installed locations (all under your home directory):
 - `~/.local/share/nvidia-sync/app/`: the application
 - `~/.local/share/nvidia-sync/VERSION`: installed version
 - `~/.local/bin/nvidia-sync`: launcher symlink (add `~/.local/bin` to `PATH` if it is not there)
+- `~/.local/bin/xdg-terminal-exec`: terminal shim, only when no terminal launcher was found (see [Notes](#notes))
 - `~/.local/share/applications/nvidia-sync.desktop`: menu entry
 - `~/.local/share/icons/hicolor/512x512/apps/nvidia-sync.png`: icon
 
@@ -158,6 +159,7 @@ started.
   full output in a bug report.
 - **`xdg-mime` prints "qtpaths: command not found" on KDE**: this message is
   harmless. The URL handler is still registered.
+- **`No terminal emulator found (tried xdg-terminal-exec, gnome-terminal, ptyxis)`**: NVIDIA Sync's Terminal button found no launcher on `PATH`. Re-run `./install.sh` to add the terminal shim, or install a terminal (`sudo dnf install konsole`) or `xdg-terminal-exec`.
 
 ## Notes
 
@@ -170,6 +172,15 @@ started.
   missing. It does not set up the setuid sandbox, because that needs root.
 - **Upstream package scripts are not run.** The package's `postinst`,
   `postrm` and AppArmor profile are Debian-specific and are not executed.
+- **Terminal button.** NVIDIA Sync's Terminal button looks only for
+  `xdg-terminal-exec`, `gnome-terminal` or `ptyxis` on `PATH`. If none is
+  installed (common on KDE), `install.sh` writes a small
+  `~/.local/bin/xdg-terminal-exec` shim that runs the command in the first of
+  konsole, kgx, xfce4-terminal, kitty, alacritty, foot, wezterm or xterm it
+  finds. It is skipped if gnome-terminal, ptyxis or a real `xdg-terminal-exec`
+  is already on `PATH`, and it defers to a real `xdg-terminal-exec` installed
+  later. An existing file at that path that the script did not write is left
+  alone. `uninstall.sh` removes the shim only if it wrote it.
 
 ## Contributing
 

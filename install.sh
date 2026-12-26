@@ -23,6 +23,7 @@ ICON_FILE="$DATA_HOME/icons/hicolor/512x512/apps/nvidia-sync.png"
 DESKTOP_FILE="$DATA_HOME/applications/nvidia-sync.desktop"
 BIN_DIR="$HOME/.local/bin"
 BIN_LINK="$BIN_DIR/nvidia-sync"
+TERM_SHIM="$BIN_DIR/xdg-terminal-exec"
 
 DEB_PATH=""
 WANT_VERSION=""
@@ -68,6 +69,109 @@ EOF
 
 re_escape() {
   printf '%s' "$1" | sed -e 's/[][\.*^$+?(){}|]/\\&/g'
+}
+
+# Writes $TERM_SHIM: a small xdg-terminal-exec stand-in for desktops (such as
+# KDE) that have no xdg-terminal-exec, gnome-terminal or ptyxis. NVIDIA Sync's
+# Terminal button only looks for those three names on PATH.
+install_terminal_shim() {
+  local marker='# nvidia-sync-fedora: terminal shim'
+  local term real_shim tmp dir candidate
+  local -a dirs
+
+  if [[ -e "$TERM_SHIM" || -L "$TERM_SHIM" ]]; then
+    if [[ ! -f "$TERM_SHIM" || -L "$TERM_SHIM" ]] || ! grep -qxF -- "$marker" "$TERM_SHIM"; then
+      warn "$TERM_SHIM already exists and is not ours; leaving it alone (the Terminal button may not work)"
+      return 0
+    fi
+  fi
+
+  if command -v gnome-terminal >/dev/null 2>&1 || command -v ptyxis >/dev/null 2>&1; then
+    info "gnome-terminal or ptyxis is on PATH; not installing the terminal shim"
+    return 0
+  fi
+
+  real_shim="$(readlink -f -- "$TERM_SHIM" 2>/dev/null || true)"
+  IFS=: read -ra dirs <<<"${PATH:-}"
+  for dir in "${dirs[@]}"; do
+    candidate="$dir/xdg-terminal-exec"
+    if [[ -x "$candidate" && "$(readlink -f -- "$candidate")" != "$real_shim" ]]; then
+      info "a real xdg-terminal-exec is on PATH at $candidate; not installing the terminal shim"
+      return 0
+    fi
+  done
+
+  tmp="$(mktemp "$BIN_DIR/.xdg-terminal-exec.XXXXXX")"
+  cat > "$tmp" <<'EOF'
+#!/usr/bin/env bash
+# nvidia-sync-fedora: terminal shim
+# Installed by nvidia-sync-fedora so NVIDIA Sync's Terminal button works on
+# desktops without xdg-terminal-exec, gnome-terminal or ptyxis. It runs the
+# given command in the first terminal emulator it finds. Removed by uninstall.sh.
+# Usage: xdg-terminal-exec [command [args...]]
+set -euo pipefail
+
+self=$(readlink -f -- "$0")
+
+# Defer to a real xdg-terminal-exec if one is installed later.
+IFS=: read -ra dirs <<< "${PATH:-}"
+for dir in "${dirs[@]}"; do
+  candidate="$dir/xdg-terminal-exec"
+  if [[ -x $candidate && $(readlink -f -- "$candidate") != "$self" ]]; then
+    exec "$candidate" "$@"
+  fi
+done
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+term=""
+for t in konsole gnome-terminal ptyxis kgx xfce4-terminal kitty alacritty foot wezterm xterm; do
+  if have "$t"; then
+    term=$t
+    break
+  fi
+done
+
+if [[ -z $term ]]; then
+  echo "xdg-terminal-exec: no terminal emulator found (tried konsole, gnome-terminal, ptyxis, kgx, xfce4-terminal, kitty, alacritty, foot, wezterm, xterm)" >&2
+  exit 1
+fi
+
+if (($# == 0)); then
+  exec "$term"
+fi
+
+case $term in
+  konsole) exec "$term" -e "$@" ;;
+  gnome-terminal) exec "$term" -- "$@" ;;
+  ptyxis) exec "$term" -- "$@" ;;
+  kgx) exec "$term" -- "$@" ;;
+  xfce4-terminal) exec "$term" -x "$@" ;;
+  kitty) exec "$term" "$@" ;;
+  alacritty) exec "$term" -e "$@" ;;
+  foot) exec "$term" "$@" ;;
+  wezterm) exec "$term" start -- "$@" ;;
+  xterm) exec "$term" -e "$@" ;;
+esac
+EOF
+  chmod 0755 -- "$tmp"
+  if ! mv -f -- "$tmp" "$TERM_SHIM"; then
+    rm -f -- "$tmp"
+    warn "could not write $TERM_SHIM"
+    return 0
+  fi
+  info "installed terminal shim: $TERM_SHIM"
+
+  local found=""
+  for term in konsole kgx xfce4-terminal kitty alacritty foot wezterm xterm; do
+    if command -v "$term" >/dev/null 2>&1; then
+      found=$term
+      break
+    fi
+  done
+  if [[ -z "$found" ]]; then
+    warn "no terminal emulator found; the NVIDIA Sync Terminal button needs one, e.g. sudo dnf install konsole"
+  fi
 }
 
 parse_args() {
@@ -273,6 +377,8 @@ main() {
     *":$BIN_DIR:"*) ;;
     *) warn "$BIN_DIR is not in your PATH; add it to run 'nvidia-sync' from a shell" ;;
   esac
+
+  install_terminal_shim
 
   mkdir -p "$(dirname "$ICON_FILE")"
   cp -f -- "$src_icon" "$ICON_FILE"
