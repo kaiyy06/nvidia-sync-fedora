@@ -24,13 +24,19 @@ Never paste tokens, hostnames, IP addresses, or keys.
    ```
 
 2. Launch `nvidia-sync` and confirm the app starts.
-3. Remove the installation:
+3. Click the Terminal button and confirm a terminal window opens. If you added
+   the terminal shim while NVIDIA Sync was running, fully quit it (including
+   the tray icon) and reopen it first.
+4. Remove the installation:
 
    ```bash
    ./uninstall.sh
    ```
 
-4. Reinstall with `./install.sh` and confirm the result matches step 2.
+   Confirm that `~/.local/bin/xdg-terminal-exec` is gone if `install.sh`
+   created it.
+
+5. Reinstall with `./install.sh` and confirm the result matches steps 2 and 3.
 
 Test on Fedora where possible, and say which version in the pull request.
 

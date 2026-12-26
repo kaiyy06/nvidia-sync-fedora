@@ -65,6 +65,13 @@ body:
       description: Only needed if the app fails to start. Run `nvidia-sync` in a terminal and paste the output.
       render: shell
 
+  - type: textarea
+    id: terminal-output
+    attributes:
+      label: Terminal button output
+      description: Only needed if the Terminal button is missing or fails. Run `command -v xdg-terminal-exec gnome-terminal ptyxis konsole` in a terminal and paste the output (names with no output are not installed).
+      render: shell
+
   - type: checkboxes
     id: readme
     attributes:

@@ -55,7 +55,9 @@ missing packages.
 4. Verifies its SHA256 against the index entry.
 5. Unpacks the app into `~/.local/share/nvidia-sync/app`.
 6. Creates the `nvidia-sync` launcher link, menu entry, icon and `nvsync:` URL
-   handler, all under your home directory.
+   handler, all under your home directory. If none of `xdg-terminal-exec`,
+   `gnome-terminal` or `ptyxis` is installed, it also writes a small terminal
+   shim at `~/.local/bin/xdg-terminal-exec` (see [Notes](#notes)).
 
 ## What it does not do
 
@@ -104,7 +106,7 @@ Installed locations (all under your home directory):
 - `~/.local/share/nvidia-sync/app/`: the application
 - `~/.local/share/nvidia-sync/VERSION`: installed version
 - `~/.local/bin/nvidia-sync`: launcher symlink (add `~/.local/bin` to `PATH` if it is not there)
-- `~/.local/bin/xdg-terminal-exec`: terminal shim, only when no terminal launcher was found (see [Notes](#notes))
+- `~/.local/bin/xdg-terminal-exec`: terminal shim, only when none of `xdg-terminal-exec`, `gnome-terminal` or `ptyxis` is installed (see [Notes](#notes))
 - `~/.local/share/applications/nvidia-sync.desktop`: menu entry
 - `~/.local/share/icons/hicolor/512x512/apps/nvidia-sync.png`: icon
 
@@ -117,7 +119,7 @@ replace files while the app is running.
 ## Uninstall
 
 ```bash
-./uninstall.sh          # removes the app, links, menu entry and icon; keeps settings
+./uninstall.sh          # removes the app, links, terminal shim (if install.sh wrote it), menu entry and icon; keeps settings
 ./uninstall.sh --purge  # also deletes ~/.config/NVIDIA/Sync
 ```
 
@@ -159,7 +161,12 @@ started.
   full output in a bug report.
 - **`xdg-mime` prints "qtpaths: command not found" on KDE**: this message is
   harmless. The URL handler is still registered.
-- **`No terminal emulator found (tried xdg-terminal-exec, gnome-terminal, ptyxis)`**: NVIDIA Sync's Terminal button found no launcher on `PATH`. Re-run `./install.sh` to add the terminal shim, or install a terminal (`sudo dnf install konsole`) or `xdg-terminal-exec`.
+- **Terminal button missing, or `No terminal emulator found (tried xdg-terminal-exec, gnome-terminal, ptyxis)`**:
+  NVIDIA Sync checks for a terminal only when it starts. Check that
+  `~/.local/bin/xdg-terminal-exec` exists, and re-run `./install.sh` if it does
+  not. Then fully quit NVIDIA Sync, including the tray icon, and reopen it. If
+  no terminal is installed, the shim has nothing to run: install one, such as
+  `sudo dnf install konsole`.
 
 ## Notes
 
@@ -180,7 +187,9 @@ started.
   finds. It is skipped if gnome-terminal, ptyxis or a real `xdg-terminal-exec`
   is already on `PATH`, and it defers to a real `xdg-terminal-exec` installed
   later. An existing file at that path that the script did not write is left
-  alone. `uninstall.sh` removes the shim only if it wrote it.
+  alone. `uninstall.sh` removes the shim only if it wrote it. NVIDIA Sync checks
+  for these launchers only at startup, so after the shim is added, fully quit
+  Sync (including the tray icon) and reopen it.
 
 ## Contributing
 
